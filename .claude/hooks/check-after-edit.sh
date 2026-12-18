@@ -32,12 +32,16 @@ fail() {
 }
 
 case "$file" in
-  # TODO: 技術が決まったら、ソースコードの拡張子ごとに、検査と関係するテストのコマンドを書く（CLAUDE.md の「開発で使うコマンド」と同じもの）。
-  # 例:
-  # *.ts | *.tsx)
-  #   out=$(<検査のコマンド> "$file" 2>&1) || fail "検査が失敗しました: $file" "$out"
-  #   out=$(<関係するテストのコマンド> "$file" 2>&1) || fail "関係するテストが失敗しました: $file" "$out"
-  #   ;;
+  # CLAUDE.md の「開発で使うコマンド」と同じコマンドを使う。
+  *.ts | *.tsx | *.css)
+    out=$(vp check --fix "$file" 2>&1) || fail "vp check が失敗しました: $file" "$out"
+    case "$file" in
+      *.css) ;;
+      *)
+        out=$(vp test related "$file" --passWithNoTests 2>&1) || fail "関係するテストが失敗しました: $file" "$out"
+        ;;
+    esac
+    ;;
   docs/*.md)
     # why: 表に無いボタンの点検は、他の画面のボタンを例に挙げた箇所でも報告されるので、
     # 報告を読んで判断する必要がある。フックでは、機械的に判断できる枠線のずれだけを点検する。

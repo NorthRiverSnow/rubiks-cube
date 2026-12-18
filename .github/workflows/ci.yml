@@ -1,0 +1,24 @@
+# PR ごとに、検査・テスト・ビルドを実行する。main への取り込みの前に、壊れていないことを確かめる。
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # why: Vite+ の文書は、setup-vp を正確な版で指定するよう求めている。v1 のタグは更新されない。
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version: lts
+          cache: true
+      - run: vp install
+      - run: vp check
+      # why: テストがまだ 1 つも無い間は、Vitest が「テストが無い」ことを失敗として扱うので、--passWithNoTests を付ける。
+      - run: vp test run --passWithNoTests
+      - run: vp build
