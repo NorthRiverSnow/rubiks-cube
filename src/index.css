@@ -1,6 +1,15 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
   font-family: system-ui, sans-serif;
+  --color-background: #05070f;
+  --color-panel: #0a0f1c;
+  --color-line: #1c2740;
+  --color-text: #d6e2ff;
+  --color-muted: #7f8db3;
+  --color-cyan: #00c8ff;
+  --color-magenta: #ff3ad8;
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 body {
