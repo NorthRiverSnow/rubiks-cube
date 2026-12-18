@@ -1,0 +1,49 @@
+# main に取り込まれたら、検査・テスト・ビルドをしてから、GitHub Pages に公開する。
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# why: 公開が 2 つ同時に走ると、後から始まったものが先に終わり、古い版が残ることがある。1 つずつ順に公開する。
+# 公開の途中で止めると Pages が中途半端な状態になるので、走っているものは止めない。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # why: Vite+ の文書は、setup-vp を正確な版で指定するよう求めている。v1 のタグは更新されない。
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version: lts
+          cache: true
+      - run: vp install
+      - run: vp check
+      # why: テストがまだ 1 つも無い間は、Vitest が「テストが無い」ことを失敗として扱うので、--passWithNoTests を付ける。
+      - run: vp test run --passWithNoTests
+      - run: vp build
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
