@@ -17,6 +17,9 @@ concurrency:
 
 jobs:
   build:
+    # why: 手で実行する（workflow_dispatch）ときは、どのブランチでも選べる。main 以外を公開しないように、main のときだけ実行する。
+    # GitHub の側でも、公開用の環境（github-pages）が main からの公開だけを受け付ける。
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
