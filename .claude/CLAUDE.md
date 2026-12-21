@@ -59,7 +59,7 @@
 - **コードの細かい決まりは `.claude/rules/code-style.md`。** コメントを書くかどうかの判断、似た関数を 1 つにする判断、ファイルと関数の大きさ、ライブラリの中を推測しないこと、テストの書き方がある。
   Claude Code は、Claude が src の下のファイルを読む・直すときに、`.claude/rules/code-style.md` を自動で読み込む
 - 名前を付けるときは Skill の `naming-review`
-- **新しいライブラリや道具を入れる前に、候補を並べて利用者に選んでもらう。** 何をするか、今の構成との相性、保守されているかを比べる表を出してから `vp add` する。
+- **新しいライブラリや道具を入れる前に、候補を並べて利用者に選んでもらう。** 何をするか、今の構成との相性、保守されているかを比べる表を出してから `vp run add` する。
   決まっているもの: 画面は React と TypeScript、3D の描画は Three.js、開発の道具は Vite+
 - **コマンドは `vp` に統一する。** `npm` `npx` `pnpm` を直接実行しない。Vite+ が、パッケージの管理と、同梱の Vitest・Oxlint・Oxfmt の版をそろえているため
 
@@ -67,13 +67,16 @@
 
 | すること | コマンド |
 | --- | --- |
-| 検査（整形・リンター・型） | `vp check`。直せるものを直すときは `vp check --fix` |
-| テスト | `vp test run`。直したファイルに関係するテストだけなら `vp test related <ファイル>` |
-| 開発用に起動する | `vp dev` |
-| 公開用のファイルを作る | `vp build` |
-| パッケージを追加する | `vp add <パッケージ>`。開発用は `vp add -D <パッケージ>` |
+| 依存関係を入れる | `vp run setup` |
+| 開発用に起動する | `vp run dev` |
+| 検査（整形・リンター・型） | `vp run fix`。整形とリンターの指摘を直してから、直せない指摘を表示する |
+| テスト | `vp run test`。直したファイルに関係するテストだけなら `vp run test:related <ファイル>` |
+| 公開用のファイルを作る | `vp run build` |
+| 公開用のファイルを手元で開く | `vp run preview` |
+| パッケージを追加する | `vp run add <パッケージ>`。開発用は `vp run add -D <パッケージ>` |
 
-`.claude/hooks/check-after-edit.sh` も、同じコマンドを使う。コマンドを変えたら、フックも直す。
+コマンドは `package.json` の `scripts` に書き、`vp run <スクリプトの名前>` で実行する。
+`.claude/hooks/check-after-edit.sh` も、同じスクリプトを使う。スクリプトを変えたら、フックも直す。
 
 ## 進め方
 

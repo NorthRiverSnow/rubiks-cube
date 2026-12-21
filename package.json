@@ -4,10 +4,15 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "setup": "vp install",
     "dev": "vp dev",
-    "build": "tsc -b && vp build",
-    "lint": "vp lint",
-    "preview": "vp preview"
+    "fix": "vp check --fix",
+    "check": "vp check",
+    "test": "vp test run",
+    "test:related": "vp test related",
+    "build": "vp build",
+    "preview": "vp preview",
+    "add": "vp add"
   },
   "dependencies": {
     "react": "^19.3.1",

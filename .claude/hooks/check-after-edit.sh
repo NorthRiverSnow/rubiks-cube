@@ -34,11 +34,11 @@ fail() {
 case "$file" in
   # CLAUDE.md の「開発で使うコマンド」と同じコマンドを使う。
   *.ts | *.tsx | *.css)
-    out=$(vp check --fix "$file" 2>&1) || fail "vp check が失敗しました: $file" "$out"
+    out=$(vp run fix "$file" 2>&1) || fail "vp run fix が失敗しました: $file" "$out"
     case "$file" in
       *.css) ;;
       *)
-        out=$(vp test related "$file" --passWithNoTests 2>&1) || fail "関係するテストが失敗しました: $file" "$out"
+        out=$(vp run test:related "$file" --passWithNoTests 2>&1) || fail "関係するテストが失敗しました: $file" "$out"
         ;;
     esac
     ;;
