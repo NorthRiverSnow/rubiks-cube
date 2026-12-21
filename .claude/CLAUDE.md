@@ -60,7 +60,7 @@
   Claude Code は、Claude が src の下のファイルを読む・直すときに、`.claude/rules/code-style.md` を自動で読み込む
 - 名前を付けるときは Skill の `naming-review`
 - **新しいライブラリや道具を入れる前に、候補を並べて利用者に選んでもらう。** 何をするか、今の構成との相性、保守されているかを比べる表を出してから `vp run add` する。
-  決まっているもの: 画面は React と TypeScript、3D の描画は Three.js、開発の道具は Vite+
+  決まっているもの: 画面は React と TypeScript、3D の描画は Three.js、開発ツールは Vite+
 - **コマンドは `vp` に統一する。** `npm` `npx` `pnpm` を直接実行しない。Vite+ が、パッケージの管理と、同梱の Vitest・Oxlint・Oxfmt の版をそろえているため
 
 ### 開発で使うコマンド

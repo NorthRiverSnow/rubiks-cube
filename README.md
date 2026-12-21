@@ -13,7 +13,7 @@ main に取り込まれると、GitHub Actions が検査とビルドをしてか
 
 ## 開発
 
-開発の道具は [Vite+](https://viteplus.dev) です。コマンドは、`package.json` のスクリプトを `vp run` で実行します。
+開発ツールは [Vite+](https://viteplus.dev) です。コマンドは、`package.json` のスクリプトを `vp run` で実行します。
 
 | すること                   | コマンド       |
 | -------------------------- | -------------- |
