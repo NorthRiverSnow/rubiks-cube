@@ -15,7 +15,7 @@ CLAUDE.md と、Skill の `writing-ja`・`naming-review`・`spec-writing` は、
 ## 最初に読むもの
 
 1. `.claude/rules/code-style.md`（コードの細かい決まり）
-2. `docs/design-policy.md` の「守る原則」（ファイルがあれば）
+2. `docs/02_design-policy.md` の「守る原則」（ファイルがあれば）
 
 ## 点検する範囲
 
@@ -36,7 +36,7 @@ git diff HEAD
 | コメント | 名前と型で言えることを書いていないか。docs と同じことを書いていないか。`why:` が判断している行の近くにあるか。位置で参照していないか（「〜の後に書いてある」） |
 | 名前 | 「決まっている名前の形」に合っているか。`type` を判別の項目に使っていないか |
 | テスト | 見た目ではなく振る舞いを確かめているか。テストのためだけに export していないか |
-| コードの書き方 | `docs/design-policy.md` の「守る原則」と、`.claude/rules/code-style.md` に反していないか。書き換える変数を、1 回の呼び出しの中でだけ書き換えていないか |
+| コードの書き方 | `docs/02_design-policy.md` の「守る原則」と、`.claude/rules/code-style.md` に反していないか。書き換える変数を、1 回の呼び出しの中でだけ書き換えていないか |
 | docs | 実装と docs が食い違っていないか。docs に履歴を書いていないか。新しい決めごとを docs に書いたか |
 | docs の書いた後の点検 | docs を変えていれば、`spec-writing` の「書いた後の点検」を当てる |
 | 環境 | 生成物、一時ファイル、`.bak` が残っていないか |

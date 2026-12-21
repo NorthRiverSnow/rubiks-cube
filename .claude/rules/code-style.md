@@ -5,7 +5,7 @@ paths:
 
 # コードの書き方
 
-コードの書き方の原則は `docs/design-policy.md` の「守る原則」が正。`.claude/rules/code-style.md` は、原則に書いていない細かい決まりを持つ。
+コードの書き方の原則は `docs/02_design-policy.md` の「守る原則」が正。`.claude/rules/code-style.md` は、原則に書いていない細かい決まりを持つ。
 名前の付け方の考え方は Skill の `naming-review`。
 
 ## 決まっている名前の形
