@@ -10,6 +10,7 @@
 | 単体テスト         | Vitest（Vite+ に同梱）          | 計算を、ブラウザを開かずに確かめられる                                                                                                                                           |
 | 画面の操作のテスト | Playwright                      | ブラウザを実際に動かして、ボタンをクリックしたときの画面の変わり方を確かめる。開発中にブラウザで確かめた手順（ボタンをクリックし、画面の文を読む）を、テストのコードとして残せる |
 | 整形とリンター     | Oxfmt と Oxlint（Vite+ に同梱） | Oxlint の `no-restricted-imports` で、依存の向きに反する読み込みを、検査（`vp run fix`）のエラーにできる                                                                         |
+| 前の状態の保存     | localStorage                    | サーバが無くても、ブラウザの中にデータを残せる。クッキーと比べた理由は、「前の状態を保存する仕組み」の節に書く                                                                   |
 | 公開               | GitHub Pages                    | アプリの処理をするサーバが要らない（`docs/01_overview.md` の「対象環境」の節）ので、ファイルを配るだけの GitHub Pages で足りる                                                   |
 
 ## 対応ブラウザ
@@ -53,6 +54,26 @@ Vite+ か three のバージョンを上げると、ビルドの対象の既定�
 - ビルドの対象の既定: vite-plus-core 0.3.0（同梱の vite 8.2.2）の `dist/vite/node/chunks/node.js`（3295 行目の `ESBUILD_BASELINE_WIDELY_AVAILABLE_TARGET`、38930 行目の既定 `baseline-widely-available`、38984 行目で既定を対象のバージョンに置き換える処理）
 - WebGL 2 に対応するバージョン: caniuse（https://caniuse.com/webgl2 ）
 - Playwright のエンジン: Playwright の文書（https://playwright.dev/docs/browsers ）
+
+## 前の状態を保存する仕組み
+
+アプリを開き直したときに前の状態から始めるために（`docs/spec/02_screen.md` の「前の状態の保存」の節）、localStorage を使う。
+localStorage は、ブラウザが、サイトごとにデータを残しておく仕組み。
+
+クッキーを使わないのは、アプリのデータを使うサーバが無いのに、ページやファイルを取りに行くたびにクッキーがサーバへ送られ、通信の量だけが増えるため。localStorage のデータは、サーバへ送られない。
+Safari が、しばらく操作していないサイトのデータを消す決まりは、localStorage にも、ページのプログラムが書いたクッキーにも当てはまる。クッキーにしても、長く残るようにはならない。
+
+- 保存する名前の頭に、`rubiks-cube:` を付ける。localStorage は、アドレスの頭（`https://northriversnow.github.io`）ごとに分かれ、後ろのパスでは分かれないので、同じホストで公開した別のアプリと、保存する場所が同じになるため
+- 保存したデータを消すときは、名前を指定して消す。`localStorage.clear()` は、同じホストの別のアプリのデータも消すため
+- 保存と読み込みは、失敗してもアプリが止まらないように書く。ブラウザの設定で保存を禁止していると、localStorage を読むだけでエラーになることがあるため
+
+出典:
+
+- クッキーが送られること: MDN（https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/Cookies ）
+- localStorage がサイトごとに分かれ、アドレスのパスでは分かれないことと、エラーになる場合: HTML の仕様（https://html.spec.whatwg.org/multipage/webstorage.html ）
+- プライベートブラウズで消えること: MDN（https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage ）
+- Safari が 7 日で消すことと、日数の数え方: WebKit の文書（https://webkit.org/tracking-prevention/ 、https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/ ）
+- 日数を 7 日と 30 日から選ぶ処理があること: WebKit のソースコードの、タグ WebKit-7619.1.26.31.6 の `Source/WebKit/NetworkProcess/Classifier/ResourceLoadStatisticsStore.cpp`（`shouldRemoveAllButCookiesFor` ）。Safari の製品で 30 日になるかは、確かめられていない
 
 ## 開発で使うコマンド
 
