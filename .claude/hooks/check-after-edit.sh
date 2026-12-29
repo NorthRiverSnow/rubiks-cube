@@ -1,6 +1,6 @@
 #!/bin/bash
 # Edit と Write の後に動くフック。src の下のファイルを直したら、そのファイルの検査と、関係するテストを実行する。
-# docs の下の Markdown を直したら、枠線の図のずれを点検する。
+# docs の下の Markdown を直したら、枠線の図のずれと、docs と .claude の決まりの参照切れを点検する。
 # 失敗したら、出力を標準エラー出力に書いて終了コード 2 を返す。Claude Code は、終了コード 2 の出力を Claude に渡す。
 set -u
 
@@ -34,22 +34,16 @@ fail() {
 case "$file" in
   # CLAUDE.md の「開発で使うコマンド」と同じコマンドを使う。
   *.ts | *.tsx | *.css)
-    out=$(vp check --fix "$file" 2>&1) || fail "vp check が失敗しました: $file" "$out"
+    out=$(vp run fix "$file" 2>&1) || fail "vp run fix が失敗しました: $file" "$out"
     case "$file" in
       *.css) ;;
       *)
-        out=$(vp test related "$file" --passWithNoTests 2>&1) || fail "関係するテストが失敗しました: $file" "$out"
+        out=$(vp run test:related "$file" --passWithNoTests 2>&1) || fail "関係するテストが失敗しました: $file" "$out"
         ;;
     esac
     ;;
   docs/*.md)
-    # why: 表に無いボタンの点検は、他の画面のボタンを例に挙げた箇所でも報告されるので、
-    # 報告を読んで判断する必要がある。フックでは、機械的に判断できる枠線のずれだけを点検する。
-    font="$HOME/Library/Fonts/PlemolJP-Regular.ttf"
-    args=(--boxes-only)
-    [ -f "$font" ] && args+=(--font "$font")
-    out=$(PYTHONDONTWRITEBYTECODE=1 python3 .claude/skills/spec-writing/scripts/check_spec.py "${args[@]}" "$file" 2>&1) ||
-      fail "docs の図の点検が失敗しました: $file" "$out"
+    out=$(.claude/scripts/check-docs.sh "$file" 2>&1) || fail "docs の点検が失敗しました: $file" "$out"
     ;;
 esac
 exit 0
