@@ -2,12 +2,17 @@
 
     python3 check_spec.py --font ~/Library/Fonts/PlemolJP-Regular.ttf docs/spec/*.md
     python3 check_spec.py --boxes-only docs/spec/common.md
+    python3 check_spec.py --refs-only docs/*.md docs/spec/*.md
 
-点検するのは次の 3 つ。
+点検するのは次の 4 つ。
 
 - 枠のずれ: 枠線の図（┌ から └ まで）の中で、表示幅が違う行
 - 幅の分からない字: 枠線の図の中にあって、表示幅を確かめられない字
 - 表に無いボタン: 本文には出てくるが、表（| で始まる行）に 1 度も出てこない ［…］
+- 参照切れ: `docs/….md` のファイルか、`docs/….md` の「…」 と書いた節が無い。ファイルの場所は、
+  実行したフォルダから探す。ファイルを書いていない「…」の節 は、同じファイルの節とみなす
+
+節の名前を変えると、参照している側のファイルに参照切れが出る。--refs-only には、参照し合うファイルをすべて渡す。
 
 --font を渡すと、表示幅をフォントの字の幅から求める。フォントに無い字を「幅の分からない字」にする。
 --font を渡さないと、表示幅を East Asian Width から求める。ASCII 以外の記号を
@@ -17,12 +22,16 @@
 """
 
 import argparse
+import os
 import re
 import struct
 import sys
 import unicodedata
 
 BUTTON = re.compile(r"［[^］]*］")
+HEADING = re.compile(r"#{1,6} +(.+?) *$")
+NAMES = r"「[^」]*」(?:(?:と|、)「[^」]*」)*"
+REFERENCE = re.compile(rf"`(?P<path>[^`\s]*/[^`\s]*\.md)`(?: の(?P<names>{NAMES}))?|(?P<own>{NAMES})の節")
 BOX_DRAWING = range(0x2500, 0x2580)
 
 
@@ -154,21 +163,55 @@ def button_problems_of(lines):
     return problems
 
 
+def headings_of(lines):
+    in_code_blocks = {
+        start + offset for start, block in code_blocks_of(lines) for offset in range(len(block))
+    }
+    return {
+        match.group(1)
+        for number, line in enumerate(lines, 1)
+        if number not in in_code_blocks and (match := HEADING.match(line))
+    }
+
+
+def read_lines(path):
+    with open(path, encoding="utf-8") as file:
+        return file.read().split("\n")
+
+
+def reference_problems_of(lines):
+    own_headings = headings_of(lines)
+    problems = []
+    for number, line in enumerate(lines, 1):
+        for match in REFERENCE.finditer(line):
+            path = match["path"]
+            if path is not None and not os.path.isfile(path):
+                problems.append(f"{number}: 参照切れ {path} が無い")
+                continue
+            headings = own_headings if path is None else headings_of(read_lines(path))
+            for name in re.findall(r"「([^」]*)」", match["names"] or match["own"] or ""):
+                if name not in headings:
+                    problems.append(f"{number}: 参照切れ {path or '同じファイル'} に「{name}」の節が無い")
+    return problems
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("files", nargs="+")
     parser.add_argument("--font", help="図を読むときのフォント（.ttf）")
     parser.add_argument("--boxes-only", action="store_true", help="表に無いボタンを点検しない")
+    parser.add_argument("--refs-only", action="store_true", help="参照切れだけを点検する")
     args = parser.parse_args()
 
     font_widths = read_font_widths(args.font) if args.font else None
     total = 0
     for path in args.files:
-        with open(path, encoding="utf-8") as file:
-            lines = file.read().split("\n")
-        problems = box_problems_of(lines, font_widths)
-        if not args.boxes_only:
-            problems += button_problems_of(lines)
+        lines = read_lines(path)
+        problems = reference_problems_of(lines)
+        if not args.refs_only:
+            problems += box_problems_of(lines, font_widths)
+            if not args.boxes_only:
+                problems += button_problems_of(lines)
         total += len(problems)
         print(f"{path}: {len(problems)} 件")
         for problem in problems:

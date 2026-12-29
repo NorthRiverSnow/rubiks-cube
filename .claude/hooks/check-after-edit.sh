@@ -1,6 +1,6 @@
 #!/bin/bash
 # Edit と Write の後に動くフック。src の下のファイルを直したら、そのファイルの検査と、関係するテストを実行する。
-# docs の下の Markdown を直したら、枠線の図のずれを点検する。
+# docs の下の Markdown を直したら、枠線の図のずれと、docs と .claude の決まりの参照切れを点検する。
 # 失敗したら、出力を標準エラー出力に書いて終了コード 2 を返す。Claude Code は、終了コード 2 の出力を Claude に渡す。
 set -u
 
@@ -44,12 +44,15 @@ case "$file" in
     ;;
   docs/*.md)
     # why: 表に無いボタンの点検は、他の画面のボタンを例に挙げた箇所でも報告されるので、
-    # 報告を読んで判断する必要がある。フックでは、機械的に判断できる枠線のずれだけを点検する。
+    # 報告を読んで判断する必要がある。フックでは、機械的に判断できる枠線のずれと参照切れだけを点検する。
     font="$HOME/Library/Fonts/PlemolJP-Regular.ttf"
     args=(--boxes-only)
     [ -f "$font" ] && args+=(--font "$font")
     out=$(PYTHONDONTWRITEBYTECODE=1 python3 .claude/skills/spec-writing/scripts/check_spec.py "${args[@]}" "$file" 2>&1) ||
-      fail "docs の図の点検が失敗しました: $file" "$out"
+      fail "docs の点検が失敗しました: $file" "$out"
+    # why: 節の名前を変えると、直したファイルではなく、参照している側のファイルで参照が切れる。
+    out=$(find docs .claude/CLAUDE.md .claude/rules .claude/agents -name '*.md' -exec env PYTHONDONTWRITEBYTECODE=1 python3 .claude/skills/spec-writing/scripts/check_spec.py --refs-only {} + 2>&1) ||
+      fail "docs の節かファイルへの参照が切れています" "$out"
     ;;
 esac
 exit 0
