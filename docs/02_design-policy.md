@@ -178,12 +178,16 @@ app → pages → view/components → logic
 依存の向きは、Oxlint の `no-restricted-imports` で検査する。
 `vite.config.ts` の `lint.overrides` に、フォルダごとに「読み込まないもの」を書くと、検査（`vp run fix`）が違反を見つける。
 
+React のフックを読み込まないフォルダでは、`import React from "react"` のように React を丸ごと読み込む書き方も違反にする。
+React を丸ごと読み込むと、`React.useState` のように、`import` にフックの名前を書かずにフックを使え、検査がフックを見つけられないため。
+フック以外のものは、`import { memo } from "react"` のように、名前を書いて読み込む。
+
 出典:
 
 - vite-plus 0.3.0 の `dist/define-config-DWoAkNdp.d.ts`（177 行目の `lint?: OxlintConfig`）。`vite.config.ts` の `lint` に、Oxlint の設定を書ける
 - oxlint 1.79.0 の `configuration_schema.json`（84 行目の `overrides`、5227 行目の `no-restricted-imports`）
 - `overrides` でフォルダごとに `no-restricted-imports` を分けられることは、開発機で確認（oxlint 1.79.0）
-- `no-restricted-imports` の `importNamePattern` に `^use[A-Z]` を書くと、`react` から読み込むもののうち、フックだけが違反になることは、開発機で確認（oxlint 1.79.0）
+- `no-restricted-imports` の `importNamePattern` に `^(use([A-Z]|$)|default$)` を書くと、`react` から読み込むもののうち、フック（`use` を含む）と、React を丸ごと読み込む書き方だけが違反になることは、開発機で確認（oxlint 1.79.0）
 
 ## 守る原則
 
