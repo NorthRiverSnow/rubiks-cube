@@ -10,11 +10,17 @@ paths:
 
 ## 決まっている名前の形
 
+関数の名前は、動詞で始める。React のコンポーネントは名詞（`CubePage`）、React のフックは `use〜` にする。
+
 | 形 | 使うとき | 例 |
 | --- | --- | --- |
-| `〜Of(source, …)` | source から引く・導く | `userOf` `pathOf` |
+| `get〜` | 必ずあるものを、計算して取り出す。`cube.stickers` のように値を直接読めるときは、関数を作らない | `getStickerColor` |
+| `find〜` | 探す。見つからないことがある | `findUserById` |
+| `create〜` | 新しく組み立てる | `createScramble` |
+| `set〜` | 持っている状態を書き換える。`src/logic/` では使わず、元の値を書き換えずに新しい値を返す関数にする | `setSpeed` |
 | `is〜` | 真偽を返す | `isDone` `isEmpty` |
 | `read〜(stored)` | 保存された、形が保証されない値を読む | `readConfig` `readSaved` |
+| そのほかの動詞 | `get〜` から `read〜` までの形に当てはまらない | `applyMove` |
 | `SCREAMING_SNAKE` | モジュールの定数 | `RETRY_LIMIT` `DEFAULT_DIR` |
 | `kind` | 判別に使う項目（どの種類の値かを表す）。`type` は言語の予約語や型の `type` と読み違えるので使わない | `{ kind: "expected" }` |
 
@@ -80,7 +86,8 @@ docs の節を参照するときは、節の名前で書く（「〜の後に書
 テストのファイルは、1 ファイル 400 行までにし、関数の行数は測らない。テストのまとまり（`describe` など）の中身が、1 つの関数として数えられるため。
 超えたら、仕様の節や役目の区切りで分ける。分けると読みにくくなるときは、分けずに利用者に相談する。
 
-<!-- TODO: Oxlint で行数を測る設定を `vite.config.ts` に加えたら、設定の場所をここに書く -->
+行数は、検査（`vp run fix`）が測り、上限を超えるとエラーにする。設定の場所は、`vite.config.ts` の `lint.rules` の `max-lines`（ファイル）と `max-lines-per-function`（関数）。テストのファイルの上限は、`lint.overrides` に書いてある。
+Oxlint は CSS のファイルを調べないので、CSS のファイルの行数は、検査では測れない。
 
 ## ライブラリの中を推測しない
 

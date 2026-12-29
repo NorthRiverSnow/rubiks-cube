@@ -27,12 +27,14 @@ naming-review には、どのプロジェクトでも使える規則だけを書
 ○ resetCache()
 ```
 
-**動詞が要らない形が 2 つある。** どちらも「何を返すか」が形で分かるため。
+真偽を返す関数だけは、`is〜` か `has〜` で始める（例: `isDone(state)`）。
 
-| 形                | 例                   | 読み方                       |
-| ----------------- | -------------------- | ---------------------------- |
-| `〜Of(source, …)` | `userOf(list, id)`   | 「list の user」。返すのは値 |
-| `is〜` / `has〜`  | `isDone(state)`      | 真偽を返す                   |
+**`〜Of` を使わない。** `userOf(list)` は「user of the list」と引数まで続けて読む形なので、名前だけでは、何を対象に何をする関数かが分からない。
+
+```
+✗ userOf(list, id)
+○ findUserById(list, id)
+```
 
 ---
 
@@ -65,8 +67,8 @@ naming-review には、どのプロジェクトでも使える規則だけを書
 呼ぶ先の都合で名付けない。**その関数が何を返すか**で名付ける。
 
 ```
-✗ dataForTable   （テーブルに渡すため、は呼ぶ側の都合）
-○ visibleRows    （返すのは表示する行）
+✗ getDataForTable   （テーブルに渡すため、は呼ぶ側の都合）
+○ getVisibleRows    （返すのは表示する行）
 ```
 
 ### 2. 目的語がずれていないか
@@ -94,7 +96,7 @@ naming-review には、どのプロジェクトでも使える規則だけを書
 
 ```
 ✗ count（件数？回数？） と total
-○ itemCount と attemptCount
+○ countItems と countAttempts
 ```
 
 ### 5. 仕様書の言葉を使っているか
@@ -139,7 +141,7 @@ naming-review には、どのプロジェクトでも使える規則だけを書
 
 ```
 ✗ const of = (a, b) => …
-○ const emptyProgress = (counts, answers) => …
+○ const createEmptyProgress = (counts, answers) => …
 ```
 
 **`context` `state` `result` のような広い名前には、何のものかを足す。** 型の名前に書いてあっても、変数の名前だけを読んだ人には伝わらない。
